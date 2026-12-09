@@ -55,6 +55,9 @@ def check(draft: str, rules: dict | None = None) -> list:
 
     hits = [w for w in r["banned_words"]["words"] if w in draft]
     items.append(g.item("style_banned_words", not hits, f"命中：{hits}" if hits else "无"))
+    bp = r.get("banned_patterns", {}).get("patterns", [])
+    bp_hits = [f"{x['name']}：「{m.group(0)[:30]}」" for x in bp for m in re.finditer(x["regex"], draft)]
+    items.append(g.item("style_banned_patterns", not bp_hits, f"AI 腔句式：{bp_hits}；直接说结论，别先否定再拔高" if bp_hits else "无"))
     bc = [c for c in r["banned_chars"]["chars"] if c in draft] + (["emoji"] if EMOJI.search(draft) else [])
     items.append(g.item("style_no_exclaim_emoji", not bc, f"命中：{bc}" if bc else "无"))
     pb = [c for c in r["particles"]["banned"] if c in draft]
